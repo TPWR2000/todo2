@@ -49,6 +49,7 @@ class TaskService:
             raise TaskValidationError("Status filter must be all, pending, or completed.")
         if priority_filter:
             self._validate_priority(priority_filter)
+            priority_filter = priority_filter.lower()
         return self.repository.list_tasks(status_filter, priority_filter, search_query)
 
     def update_task(
@@ -123,7 +124,11 @@ class TaskService:
 
     @staticmethod
     def _validate_due_date(due_date: str | None) -> str | None:
-        if due_date is None or due_date.strip() == "":
+        if due_date is None:
+            return None
+        if not isinstance(due_date, str):
+            raise TaskValidationError("Due date must use ISO format YYYY-MM-DD.")
+        if due_date.strip() == "":
             return None
         try:
             parsed_date = datetime.strptime(due_date.strip(), "%Y-%m-%d")
